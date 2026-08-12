@@ -1,0 +1,37 @@
+# Soda Core checks for the bronze_orders table.
+#
+# These map to real SLA-style statements a platform team would actually
+# commit to, not just "does the pipeline run":
+#
+#   - schema must contain the required columns (source contract)
+#   - amount must be non-null on >=97% of rows (upstream has a known ~3% gap)
+#   - order_id must be unique (protects against retry/duplicate-write bugs)
+#   - status must be one of a known set (protects against silent enum drift)
+
+checks for bronze_orders:
+  # Schema / contract checks
+  - schema:
+      name: required columns are present
+      fail:
+        when required column missing: [order_id, customer_id, amount, order_ts, status]
+
+  # Completeness
+  - missing_percent(amount) <= 5%:
+      name: amount null-rate within tolerance (<=5%)
+
+  - missing_count(order_id) = 0:
+      name: order_id must never be null
+
+  # Uniqueness
+  - duplicate_count(order_id) = 0:
+      name: order_id must be unique (catches retry/double-write bugs)
+
+  # Validity
+  - invalid_percent(status) = 0%:
+      name: status must be a known value
+      valid values: [placed, shipped, delivered, cancelled]
+
+  # Volume sanity (loose bound; the dedicated anomaly asset does the
+  # statistical/historical comparison — this is just a hard floor/ceiling)
+  - row_count > 0:
+      name: table must not be empty

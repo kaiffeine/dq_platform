@@ -1,0 +1,6 @@
+.dagster_home/
+dq_pipeline/data_lake/
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
