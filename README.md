@@ -44,7 +44,7 @@ when a check fails and you need to know exactly which table is suspect.
 | Anomaly check | Hand-rolled (trailing average + threshold) | Kept simple and transparent on purpose — the point is to show the *mechanism*, not hide it behind a library |
 | Alerting | Slack webhook (optional) | One consolidated message per run, not one per failed check — avoids alert fatigue |
 
-## Key design decisions (the part worth discussing in an interview)
+## Key design decisions
 
 1. **Schema drift is merged, not rejected.**
    `write_deltalake(..., schema_mode="merge")` lets new columns (like
@@ -76,7 +76,7 @@ when a check fails and you need to know exactly which table is suspect.
    problem — five separate Slack messages for one bad batch trains
    people to ignore the channel.
 
-## What breaks at scale (and how I'd address it)
+## What breaks at scale
 
 - **Full-table quality scans get expensive.** Re-reading and scanning the
   entire `bronze_orders` table on every run is fine at demo scale; at real
